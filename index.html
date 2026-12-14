@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>لعبة إكس أو - تحدي الوحدة الأولى</title>
+<meta name="claude:search" content="لعبة إكس أو (تيك تاك تو) تعليمية بالعربية لفريقين مع أسئلة رياضيات عشوائية، مؤقت لكل سؤال، أصوات، تمييز خط الفوز، قصاصات احتفال، لوحة نتائج محفوظة وإمكانية تغيير أسماء الفرق، مع شاشة تعليمات عند الدخول. المطور: فهد الهويمل." />
+<style>
+:root{--bg:#eef2f6;--card:#fff;--text:#1e293b;--muted:#64748b;--o:#dc2626;--x:#2563eb;--accent:#0284c7;--ok:#16a34a;--bad:#e11d48;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--muted:#94a3b8}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--muted:#94a3b8}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;font-family:"Segoe UI",Tahoma,Geneva,Verdana,sans-serif}
+body{margin:0;padding:16px;background:var(--bg);color:var(--text);display:flex;justify-content:center;min-height:100vh}
+.container{width:100%;max-width:640px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.top h1{font-size:1.15rem;margin:0}
+.icon-btn{border:none;background:var(--card);color:var(--text);border-radius:10px;padding:8px 12px;cursor:pointer;font-size:1.1rem;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.scoreboard{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.sb{background:var(--card);border-radius:14px;padding:10px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.06);border:3px solid transparent;transition:.2s}
+.sb.on-O{border-color:var(--o);transform:scale(1.03)}
+.sb.on-X{border-color:var(--x);transform:scale(1.03)}
+.sb .t{font-weight:700;font-size:1rem;outline:none;min-height:1.4em;border-radius:6px}
+.sb .t:focus{background:rgba(127,127,127,.15)}
+.sb .n{font-size:1.7rem;font-weight:800}
+.sb .s{font-size:.8rem;color:var(--muted);min-height:1.2em}
+.banner{background:var(--card);border-radius:12px;padding:12px;text-align:center;font-size:1.1rem;font-weight:700;margin-bottom:14px;box-shadow:0 3px 10px rgba(0,0,0,.05)}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.tile{aspect-ratio:1/.82;border:none;border-radius:18px;font-size:2.4rem;font-weight:800;color:#fff;cursor:pointer;box-shadow:0 6px 14px rgba(0,0,0,.14);transition:transform .15s,opacity .2s}
+.tile:hover:not(:disabled){transform:translateY(-3px)}
+.tile:disabled{cursor:default}
+.tile.taken{font-size:3.4rem;opacity:.95}
+.tile.win{animation:pulse .7s ease-in-out infinite alternate;outline:4px solid #fde047;opacity:1}
+@keyframes pulse{to{transform:scale(1.07)}}
+.tile-0{background:#16a34a}.tile-1{background:#eab308}.tile-2{background:#dc2626}.tile-3{background:#0d9488}.tile-4{background:#64748b}.tile-5{background:#22c55e}.tile-6{background:#1e3a8a}.tile-7{background:#7e22ce}.tile-8{background:#ea580c}
+.controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.btn{border:none;border-radius:10px;padding:10px 20px;font-size:1rem;font-weight:700;cursor:pointer;background:var(--accent);color:#fff}
+.btn.sec{background:#475569}
+.backdrop{position:fixed;inset:0;background:rgba(15,23,42,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.backdrop.show{display:flex}
+.modal{width:100%;max-width:540px;background:#fef9c3;color:#1e293b;border-radius:22px;padding:22px;border:3px solid #facc15;box-shadow:0 18px 40px rgba(0,0,0,.3);max-height:100%;overflow-y:auto}
+.badge{display:inline-block;background:var(--accent);color:#fff;padding:5px 14px;border-radius:999px;font-size:.9rem;font-weight:700;margin-bottom:10px}
+.bar{height:8px;background:#fde68a;border-radius:99px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;width:100%;background:var(--ok);transform-origin:right;transition:background .3s}
+.q{font-size:1.3rem;font-weight:800;margin-bottom:16px;line-height:1.5}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.opt{background:#fff;border:2px solid #cbd5e1;border-radius:14px;padding:14px;font-size:1.15rem;font-weight:700;color:#1e293b;cursor:pointer;transition:.15s}
+.opt:hover:not(:disabled){border-color:var(--accent);background:#f0f9ff}
+.opt.correct{background:#dcfce7;border-color:var(--ok);color:#14532d}
+.opt.wrong{background:#ffe4e6;border-color:var(--bad);color:#881337}
+.fb{min-height:28px;font-weight:700;line-height:1.6;margin-bottom:10px}
+.foot{display:flex;justify-content:flex-end}
+.confetti{position:fixed;top:-20px;font-size:1.6rem;pointer-events:none;z-index:99;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.8}}
+@media(max-width:480px){.tile{font-size:2rem}.opts{gap:8px}}
+.dev{text-align:center;font-weight:700;color:var(--muted);margin-top:16px}
+.modal .dev{color:#78716c}
+.intro h2{margin:0 0 6px;font-size:1.4rem}
+.intro ol{margin:10px 0 16px;padding-inline-start:22px;line-height:1.9;font-weight:600}
+.intro .btn{width:100%;font-size:1.1rem}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="top"><h1>🎯 تحدي إكس أو</h1><button class="icon-btn" id="snd" title="الصوت">🔊</button></div>
+  <div class="scoreboard">
+    <div class="sb on-O" id="sbO"><div class="t" id="nameO" contenteditable="true" spellcheck="false" style="color:var(--o)">الفريق O</div><div class="n" id="scO">0</div><div class="s" id="stO"></div></div>
+    <div class="sb" id="sbT"><div class="t" style="color:var(--muted)">تعادل</div><div class="n" id="scT">0</div><div class="s">&nbsp;</div></div>
+    <div class="sb" id="sbX"><div class="t" id="nameX" contenteditable="true" spellcheck="false" style="color:var(--x)">الفريق X</div><div class="n" id="scX">0</div><div class="s" id="stX"></div></div>
+  </div>
+  <div class="banner" id="banner"></div>
+  <div class="board" id="board"></div>
+  <div class="controls">
+    <button class="btn" id="newRound">جولة جديدة</button>
+    <button class="btn sec" id="resetAll">تصفير النتائج</button>
+    <button class="btn sec" id="help">كيف ألعب؟</button>
+  </div>
+  <div class="dev">المطور: فهد الهويمل</div>
+</div>
+
+<div class="backdrop show" id="intro"><div class="modal intro">
+  <h2>🎯 أهلاً بك في تحدي إكس أو</h2>
+  <div>لعبة إكس أو عادية، لكن الخانة ما تُؤخذ إلا بإجابة صحيحة!</div>
+  <ol>
+    <li>يلعب فريقان: <b>O</b> و <b>X</b> بالتناوب.</li>
+    <li>اختر رقم بطاقة من اللوحة، فيظهر سؤال رياضيات من منهج الصف السادس ولديك ٢٠ ثانية للإجابة.</li>
+    <li>إجابة صحيحة = تأخذ الخانة بعلامة فريقك. إجابة خاطئة أو انتهاء الوقت = تضيع الفرصة ويتحول الدور.</li>
+    <li>أول فريق يكوّن ٣ خانات متتالية (أفقياً أو رأسياً أو قطرياً) يفوز بالجولة.</li>
+  </ol>
+  <button class="btn" id="start">ابدأ اللعب</button>
+  <div class="dev">المطور: فهد الهويمل</div>
+</div></div>
+
+<div class="backdrop" id="modal"><div class="modal">
+  <div class="badge" id="badge"></div>
+  <div class="bar"><i id="barI"></i></div>
+  <div class="q" id="qText"></div>
+  <div class="opts" id="opts"></div>
+  <div class="fb" id="fb"></div>
+  <div class="foot"><button class="btn" id="next" style="display:none">متابعة</button></div>
+</div></div>
+
+<script>
+let rnd=Math.random;
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const ar=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]).replace(".","٫");
+const sup=n=>String(n).replace(/\d/g,d=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[d]);
+const R=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+const one=a=>a[Math.floor(rnd()*a.length)];
+const mix=a=>a.slice().sort(()=>rnd()-.5);
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function nopts(c,cands,div=1){
+  const f=v=>ar(+(v/div).toFixed(2));
+  const s=new Set([c]);
+  for(const w of [...cands,c+1,c-1,c+2,c-2,c+10,c-10,c*2]){if(s.size>=4)break;if(Number.isInteger(w)&&w>=0)s.add(w)}
+  return [...s].map(f);
+}
+function sopts(c,cands){const s=new Set([c]);for(const w of cands){if(s.size>=4)break;s.add(w)}return [...s]}
+const G=[
+// ٠ حل المسائل
+[()=>{const a=R(3,9),b=R(4,12),n=one(["أحمد","خالد","سعد","فهد"]);return["اشترى "+n+" "+ar(a)+" علب في كل علبة "+ar(b)+" أقلام. كم قلماً اشترى؟",nopts(a*b,[a+b,a*b+b,a*b-a]),ar(a)+" × "+ar(b)+" = "+ar(a*b)+"."]},
+ ()=>{const q=R(3,9),k=R(2,6),r=R(5,30),p=q*k+r;return["كان مع سارة "+ar(p)+" ريالاً، فاشترت "+ar(k)+" دفاتر سعر الدفتر "+ar(q)+" ريالات. كم ريالاً بقي معها؟",nopts(r,[p+q*k,q*k,p-q]),"المصروف: "+ar(k)+" × "+ar(q)+" = "+ar(q*k)+"، والباقي: "+ar(p)+" - "+ar(q*k)+" = "+ar(r)+"."]},
+ ()=>{const g=R(3,8),e=R(4,12),n=g*e;return["وُزّعت "+ar(n)+" كتاباً بالتساوي على "+ar(g)+" رفوف. كم كتاباً في كل رف؟",nopts(e,[n-g,g+e,e+g*2]),ar(n)+" ÷ "+ar(g)+" = "+ar(e)+"."]},
+ ()=>{const a=R(2,6),b=R(2,6),n=R(4,9);return["تحتاج كل قلادة إلى "+ar(a)+" حبات بنفسجية و "+ar(b)+" حبات صفراء. كم حبة صفراء نحتاج لعمل "+ar(n)+" قلادات؟",nopts(b*n,[a*n,(a+b)*n,b+n]),ar(b)+" × "+ar(n)+" = "+ar(b*n)+"."]}],
+// ١ العوامل والمضاعفات
+[()=>{const N=one([24,30,36,40,42,48,60]),fs=[],ws=[];for(let i=2;i<N;i++)(N%i?ws:fs).push(i);const c=one(fs);return["أي الأعداد الآتية عامل للعدد "+ar(N)+"؟",nopts(c,mix(ws.filter(x=>x>2)).slice(0,3)),"لأن "+ar(N)+" ÷ "+ar(c)+" = "+ar(N/c)+" بدون باقٍ."]},
+ ()=>{const[a,b]=one([[12,18],[24,36],[16,24],[20,30],[18,27],[28,42],[15,45],[32,48]]),g=gcd(a,b);return["ما العامل المشترك الأكبر للعددين "+ar(a)+" و "+ar(b)+"؟",nopts(g,[g*2,Math.abs(a-b),Math.min(a,b),1]),"أكبر عدد يقسم "+ar(a)+" و "+ar(b)+" هو "+ar(g)+"."]},
+ ()=>{const n=R(4,12);return["ما المضاعف الثالث للعدد "+ar(n)+"؟",nopts(3*n,[2*n,n+3,4*n]),ar(n)+" × ٣ = "+ar(3*n)+"."]},
+ ()=>{const[a,b]=one([[4,6],[3,5],[6,8],[4,10],[6,9],[5,12]]),l=a*b/gcd(a,b);return["ما المضاعف المشترك الأصغر للعددين "+ar(a)+" و "+ar(b)+"؟",nopts(l,[a*b,a+b,Math.max(a,b)]),"أصغر عدد يقبل القسمة على "+ar(a)+" و "+ar(b)+" هو "+ar(l)+"."]}],
+// ٢ الأعداد الأولية
+[()=>{const p=one([11,13,17,19,23,29,31,37]);return["أي عدد من الآتي عدد أولي؟",nopts(p,mix([15,21,27,33,39,35,49,51,57,91]).slice(0,3)),ar(p)+" لا يقبل القسمة إلا على ١ ونفسه."]},
+ ()=>{const c=one([15,21,27,33,35,49,51,57,91,25,45,63]);return["أي عدد من الآتي عدد غير أولي (مؤلّف)؟",nopts(c,mix([11,13,17,19,23,29,31,37]).slice(0,3)),ar(c)+" له أكثر من عاملين."]},
+ ()=>{const m={12:"٢ × ٢ × ٣",18:"٢ × ٣ × ٣",20:"٢ × ٢ × ٥",30:"٢ × ٣ × ٥",45:"٣ × ٣ × ٥",28:"٢ × ٢ × ٧",24:"٢ × ٢ × ٢ × ٣",50:"٢ × ٥ × ٥"},k=one(Object.keys(m)),w=mix(Object.keys(m).filter(x=>x!=k)).slice(0,3).map(x=>m[x]);return["ما التحليل إلى العوامل الأولية للعدد "+ar(k)+"؟",sopts(m[k],w),"حاصل ضرب العوامل "+m[k]+" = "+ar(k)+"."]},
+ ()=>["ما العدد الأولي الزوجي الوحيد؟",["٢","٤","٠","٦"],"٢ هو العدد الزوجي الوحيد الذي له عاملان فقط."]],
+// ٣ القوى والأسس
+[()=>{const b=one([2,3,4,5,6,7,8,9,10]),e=b==10?R(2,4):R(2,3),c=Math.pow(b,e);return["ما قيمة "+ar(b)+sup(e)+"؟",nopts(c,[b*e,Math.pow(b,e-1)*e,c+b]),ar(b)+sup(e)+" تعني ضرب "+ar(b)+" في نفسه "+ar(e)+" مرات = "+ar(c)+"."]},
+ ()=>{const b=R(2,9),e=R(2,4);return["اكتب "+Array(e).fill(ar(b)).join(" × ")+" بالصورة الأسية.",sopts(ar(b)+sup(e),[ar(b)+sup(e+1),ar(e)+sup(b),ar(b)+" × "+ar(e),ar(b)+sup(e-1)]),"العدد "+ar(b)+" تكرر "+ar(e)+" مرات فيُكتب "+ar(b)+sup(e)+"."]},
+ ()=>{const b=R(2,5),e=R(2,3),k=R(1,9),c=Math.pow(b,e)+k;return["ما قيمة "+ar(b)+sup(e)+" + "+ar(k)+"؟",nopts(c,[b*e+k,Math.pow(b,e)*k,c+b]),ar(b)+sup(e)+" = "+ar(Math.pow(b,e))+"، ثم نجمع "+ar(k)+" فيكون الناتج "+ar(c)+"."]}],
+// ٤ ترتيب العمليات
+[()=>{const a=R(2,12),b=R(2,9),c=R(2,9);return["احسب قيمة: "+ar(a)+" + "+ar(b)+" × "+ar(c),nopts(a+b*c,[(a+b)*c,a*b+c]),"الضرب أولاً: "+ar(b)+" × "+ar(c)+" = "+ar(b*c)+"، ثم نجمع "+ar(a)+" فيكون "+ar(a+b*c)+"."]},
+ ()=>{const a=R(2,9),b=R(2,9),c=R(2,9);return["احسب قيمة: "+ar(a)+" × ("+ar(b)+" + "+ar(c)+")",nopts(a*(b+c),[a*b+c,a+b*c]),"ما بين القوسين أولاً: "+ar(b+c)+"، ثم نضرب في "+ar(a)+" = "+ar(a*(b+c))+"."]},
+ ()=>{const b=R(2,6),c=R(2,6),a=b*c+R(1,12);return["احسب قيمة: "+ar(a)+" - "+ar(b)+" × "+ar(c),nopts(a-b*c,[(a-b)*c,a-b-c]),"الضرب أولاً: "+ar(b*c)+"، ثم "+ar(a)+" - "+ar(b*c)+" = "+ar(a-b*c)+"."]},
+ ()=>{const c=R(2,6),k=R(2,9),a=R(2,12),b=c*k;return["احسب قيمة: "+ar(a)+" + "+ar(b)+" ÷ "+ar(c),nopts(a+k,[(a+b)/c,a+b-c]),"القسمة أولاً: "+ar(b)+" ÷ "+ar(c)+" = "+ar(k)+"، ثم "+ar(a)+" + "+ar(k)+" = "+ar(a+k)+"."]}],
+// ٥ المتغيرات والعبارات
+[()=>{const k=R(2,9),t=one([["جمع "+ar(k)+" إلى عدد ما (ن)","ن + "+ar(k)],["طرح "+ar(k)+" من عدد ما (ن)","ن - "+ar(k)],["ضرب عدد ما (ن) في "+ar(k),ar(k)+" × ن"],["قسمة عدد ما (ن) على "+ar(k),"ن ÷ "+ar(k)]]),all=["ن + "+ar(k),"ن - "+ar(k),ar(k)+" × ن","ن ÷ "+ar(k)];return["العبارة التي تمثّل "+t[0]+" هي:",sopts(t[1],all),"نترجم الكلمات إلى رموز فتصبح العبارة "+t[1]+"."]},
+ ()=>{const k=R(2,9),m=R(2,9);return["ما قيمة العبارة "+ar(k)+"ن عندما ن = "+ar(m)+"؟",nopts(k*m,[k+m,k*m+k]),"نعوّض: "+ar(k)+" × "+ar(m)+" = "+ar(k*m)+"."]},
+ ()=>{const k=R(3,15),m=R(2,12);return["ما قيمة العبارة ن + "+ar(k)+" عندما ن = "+ar(m)+"؟",nopts(k+m,[k*m,Math.abs(k-m)]),ar(m)+" + "+ar(k)+" = "+ar(k+m)+"."]},
+ ()=>{const a=R(2,5),b=R(1,9),s=R(1,9);return["ما قيمة العبارة "+ar(a)+"س + "+ar(b)+" عندما س = "+ar(s)+"؟",nopts(a*s+b,[a+s+b,a*(s+b)]),ar(a)+" × "+ar(s)+" = "+ar(a*s)+"، ثم + "+ar(b)+" = "+ar(a*s+b)+"."]}],
+// ٦ المعادلات
+[()=>{const a=R(2,15),x=R(2,15);return["ما حل المعادلة: س + "+ar(a)+" = "+ar(a+x)+"؟",nopts(x,[a+x,a+x+a,a]),"نطرح "+ar(a)+" من الطرفين: "+ar(a+x)+" - "+ar(a)+" = "+ar(x)+"."]},
+ ()=>{const a=R(2,15),x=R(5,30);return["ما حل المعادلة: س - "+ar(a)+" = "+ar(x)+"؟",nopts(x+a,[x,x+2*a,x+a+1]),"نضيف "+ar(a)+" للطرفين: "+ar(x)+" + "+ar(a)+" = "+ar(x+a)+"."]},
+ ()=>{const a=R(2,9),x=R(2,12);return["ما حل المعادلة: "+ar(a)+"س = "+ar(a*x)+"؟",nopts(x,[a*x-a,a*x,x+a]),"نقسم الطرفين على "+ar(a)+": "+ar(a*x)+" ÷ "+ar(a)+" = "+ar(x)+"."]},
+ ()=>{const a=R(2,9),x=R(2,12);return["ما حل المعادلة: س ÷ "+ar(a)+" = "+ar(x)+"؟",nopts(a*x,[x+a,x-a,a*x+a]),"نضرب الطرفين في "+ar(a)+": "+ar(x)+" × "+ar(a)+" = "+ar(a*x)+"."]}],
+// ٧ الأعداد العشرية
+[()=>{const s=new Set();while(s.size<4)s.add(R(5,99));const v=[...s],mx=Math.max(...v);return["أي الأعداد الآتية هو الأكبر؟",[mx,...v.filter(x=>x!=mx)].map(x=>ar((x/100).toFixed(2))),"نقارن الأجزاء من عشرة ثم من مئة، فالأكبر هو "+ar((mx/100).toFixed(2))+"."]},
+ ()=>{const n=R(101,999),t=Math.round(n/10);return["قرّب العدد "+ar((n/100).toFixed(2))+" إلى أقرب جزء من عشرة.",nopts(t,[Math.floor(n/10),t+1,t-1],10),"ننظر إلى رقم الأجزاء من مئة لنقرّب، فيكون الناتج "+ar((t/10).toFixed(1))+"."]},
+ ()=>{const a=R(11,99),b=R(11,99);return["ما ناتج: "+ar((a/10).toFixed(1))+" + "+ar((b/10).toFixed(1))+"؟",nopts(a+b,[a+b+10,a+b-10,a+b+1],10),"نحاذي الفاصلة العشرية ونجمع: "+ar(+((a+b)/10).toFixed(1))+"."]},
+ ()=>{const b=R(11,60),a=b+R(11,60);return["ما ناتج: "+ar((a/10).toFixed(1))+" - "+ar((b/10).toFixed(1))+"؟",nopts(a-b,[a-b+10,a-b-10,a+b],10),"نحاذي الفاصلة ونطرح: "+ar(+((a-b)/10).toFixed(1))+"."]},
+ ()=>{const d=R(2,9),k=R(2,9);return["ما ناتج: "+ar((d/10).toFixed(1))+" × "+ar(k)+"؟",nopts(d*k,[d*k*10,d+k,d*k+10],10),ar(d)+" × "+ar(k)+" = "+ar(d*k)+"، ثم نضع الفاصلة فيكون "+ar(+(d*k/10).toFixed(1))+"."]}],
+// ٨ الدوال
+[()=>{const a=R(2,5),b=R(1,9),m=R(1,9);return["في الدالة ص = "+ar(a)+"س + "+ar(b)+"، ما المخرجة عندما س = "+ar(m)+"؟",nopts(a*m+b,[a+m+b,a*(m+b),a*m]),"نعوّض: "+ar(a)+" × "+ar(m)+" + "+ar(b)+" = "+ar(a*m+b)+"."]},
+ ()=>{const k=R(2,9),m=R(1,12);return["في الدالة ص = س + "+ar(k)+"، ما المخرجة عندما س = "+ar(m)+"؟",nopts(m+k,[m*k,Math.abs(m-k),m+k+1]),ar(m)+" + "+ar(k)+" = "+ar(m+k)+"."]},
+ ()=>{const k=R(2,9);return["مدخلات دالة هي ١، ٢، ٣ ومخرجاتها "+[1,2,3].map(x=>ar(x+k)).join("، ")+". ما قاعدة الدالة؟",sopts("ص = س + "+ar(k),["ص = "+ar(k)+" س","ص = س - "+ar(k),"ص = س ÷ "+ar(k)]),"كل مخرجة تزيد عن مدخلتها بمقدار "+ar(k)+"."]},
+ ()=>["الدالة علاقة تحدّد لكل مدخلة:",["مخرجة واحدة فقط","ثلاث مخرجات","مخرجتين","عدداً غير محدد من المخرجات"],"كل مدخلة ترتبط بمخرجة واحدة فقط."]]
+];
+const T=["حل المسائل","العوامل والمضاعفات","الأعداد الأولية","القوى والأسس","ترتيب العمليات","المتغيرات والعبارات","المعادلات","الأعداد العشرية","الدوال"];
+const BANK=T.map((t,i)=>({t,g:G[i]}));
+const NEED=[22,22,22,22,22,22,22,24,22];
+const FIXED=BANK.map((b,i)=>{rnd=mulberry(1000+i);const seen=new Set(),out=[];let tr=0;while(out.length<NEED[i]&&tr++<20000){const q=one(b.g)(),k=q[0]+[...q[1]].sort().join("|");if(!seen.has(k)){seen.add(k);out.push(q)}}rnd=Math.random;return out});
+const NUM=["١","٢","٣","٤","٥","٦","٧","٨","٩"];
+const WINS=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const TIME=20;
+const $=id=>document.getElementById(id);
+let board,turn,active,over,scores={O:0,X:0,tie:0},streak={O:0,X:0},names={O:"الفريق O",X:"الفريق X"};
+let fixedLeft=FIXED.map(a=>shuffle(a.slice())),used=BANK.map(()=>[]),timer=null,left=TIME,answered=false,sound=true,ctx=null,lastStarter="X";
+
+// ----- حفظ بسيط (اختياري) -----
+function save(){try{localStorage.setItem("xo-pro",JSON.stringify({scores,names,sound}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem("xo-pro")||"null");if(d){scores=d.scores||scores;names=d.names||names;sound=d.sound!==false}}catch(e){}}
+
+// ----- الصوت -----
+function tone(f,d,t=0,type="sine",v=.15){
+  if(!sound)return;
+  try{
+    ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type=type;o.frequency.value=f;o.connect(g);g.connect(ctx.destination);
+    const s=ctx.currentTime+t;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);
+    o.start(s);o.stop(s+d);
+  }catch(e){}
+}
+const sOK=()=>{tone(660,.15);tone(880,.25,.14)};
+const sBAD=()=>{tone(220,.35,0,"sawtooth",.1)};
+const sWIN=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,i*.14));
+const sTick=()=>tone(440,.06,0,"square",.05);
+
+// ----- اللعبة -----
+function newBoard(){board=Array(9).fill(null);over=false;active=null}
+function render(win){
+  const b=$("board");b.innerHTML="";
+  board.forEach((c,i)=>{
+    const t=document.createElement("button");
+    t.className="tile tile-"+i+(c?" taken":"")+(win&&win.includes(i)?" win":"");
+    t.disabled=!!c||over;
+    t.textContent=c||NUM[i];
+    if(!c)t.onclick=()=>openCard(i);
+    b.appendChild(t);
+  });
+  $("sbO").className="sb"+(turn==="O"&&!over?" on-O":"");
+  $("sbX").className="sb"+(turn==="X"&&!over?" on-X":"");
+  if(!over)$("banner").textContent="دور: "+names[turn]+" — اختر رقم بطاقة";
+  ["O","X"].forEach(k=>$("st"+k).textContent=streak[k]>=2?"🔥 "+streak[k]+" متتالية":"");
+  $("scO").textContent=scores.O;$("scX").textContent=scores.X;$("scT").textContent=scores.tie;
+  $("snd").textContent=sound?"🔊":"🔇";
+}
+function pick(i){
+  if(fixedLeft[i].length&&Math.random()<.75)return fixedLeft[i].pop();
+  let q;
+  for(let n=0;n<12;n++){q=one(BANK[i].g)();if(!used[i].includes(q[0]))break}
+  used[i].push(q[0]);if(used[i].length>40)used[i].shift();return q;
+}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function openCard(i){
+  if(over||board[i])return;
+  active=i;answered=false;
+  const [q,opts,exp]=pick(i);
+  $("badge").textContent="بطاقة "+NUM[i]+" · "+BANK[i].t+" · "+names[turn];
+  $("qText").textContent=q;$("fb").textContent="";$("next").style.display="none";
+  const box=$("opts");box.innerHTML="";
+  shuffle(opts).forEach(o=>{
+    const bt=document.createElement("button");bt.className="opt";bt.textContent=o;
+    bt.onclick=()=>answer(o,opts[0],exp,bt);box.appendChild(bt);
+  });
+  $("modal").classList.add("show");
+  startTimer(opts[0],exp);
+}
+function startTimer(correct,exp){
+  clearInterval(timer);left=TIME;setBar();
+  timer=setInterval(()=>{
+    left--;setBar();
+    if(left<=5&&left>0)sTick();
+    if(left<=0){clearInterval(timer);answer(null,correct,exp,null)}
+  },1000);
+}
+function setBar(){
+  const i=$("barI");i.style.transform="scaleX("+Math.max(left,0)/TIME+")";
+  i.style.background=left<=5?"var(--bad)":left<=10?"#f59e0b":"var(--ok)";
+}
+function answer(sel,correct,exp,btn){
+  if(answered)return;answered=true;clearInterval(timer);
+  const all=document.querySelectorAll(".opt");all.forEach(b=>b.disabled=true);
+  const fb=$("fb");
+  if(sel===correct){
+    btn.classList.add("correct");board[active]=turn;streak[turn]++;sOK();
+    fb.style.color="#15803d";fb.textContent="إجابة صحيحة! أخذ "+names[turn]+" الخانة. "+exp;
+  }else{
+    all.forEach(b=>{if(b.textContent===correct)b.classList.add("correct")});
+    if(btn)btn.classList.add("wrong");streak[turn]=0;sBAD();
+    fb.style.color="#be123c";
+    fb.textContent=(sel===null?"انتهى الوقت! ":"إجابة خاطئة! ")+"الصحيحة: "+correct+". "+exp;
+  }
+  $("next").style.display="inline-block";
+}
+function closeModal(){
+  clearInterval(timer);$("modal").classList.remove("show");active=null;
+  const w=findWin();
+  if(w){
+    over=true;scores[w.p]++;save();render(w.line);sWIN();confetti();
+    $("banner").textContent="مبروك! فاز "+names[w.p]+" 🎉";return;
+  }
+  if(board.every(Boolean)){
+    over=true;scores.tie++;save();render();
+    $("banner").textContent="انتهت الجولة بالتعادل!";return;
+  }
+  turn=turn==="O"?"X":"O";render();
+}
+function findWin(){
+  for(const l of WINS){const[a,b,c]=l;if(board[a]&&board[a]===board[b]&&board[a]===board[c])return{p:board[a],line:l}}
+  return null;
+}
+function confetti(){
+  const em=["🎉","🎊","⭐","✨","🏆"];
+  for(let i=0;i<36;i++){
+    const s=document.createElement("span");s.className="confetti";
+    s.textContent=em[i%em.length];s.style.left=Math.random()*100+"vw";
+    s.style.animationDuration=(2+Math.random()*2)+"s";s.style.animationDelay=Math.random()*.6+"s";
+    document.body.appendChild(s);setTimeout(()=>s.remove(),5000);
+  }
+}
+function newRound(){
+  lastStarter=lastStarter==="O"?"X":"O";turn=lastStarter;
+  newBoard();render();
+}
+function resetAll(){
+  scores={O:0,X:0,tie:0};streak={O:0,X:0};used=BANK.map(()=>[]);fixedLeft=FIXED.map(a=>shuffle(a.slice()));save();newRound();
+}
+
+// ----- ربط الأحداث -----
+$("next").onclick=closeModal;
+$("start").onclick=()=>{$("intro").classList.remove("show");sOK()};
+$("help").onclick=()=>$("intro").classList.add("show");
+$("newRound").onclick=newRound;
+$("resetAll").onclick=resetAll;
+$("snd").onclick=()=>{sound=!sound;save();render();if(sound)sOK()};
+["O","X"].forEach(k=>{
+  const el=$("name"+k);
+  el.addEventListener("input",()=>{names[k]=el.textContent.trim()||"الفريق "+k;save();if(!over)$("banner").textContent="دور: "+names[turn]+" — اختر رقم بطاقة"});
+  el.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();el.blur()}});
+});
+
+load();
+$("nameO").textContent=names.O;$("nameX").textContent=names.X;
+turn="O";newBoard();render();
+</script>
+</body>
+</html>
